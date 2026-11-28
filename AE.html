@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0">
+		<title>Anchor Editor</title>
+	</head>
+	<body>
+    <p>Anchor editor</p>
+		<input type="file" id="inputExt" accept=".js">
+		<div id="editor">
+			hello world
+		</div>
+		<script>
+			class ActionListener {
+				constructor(event = (x)=> "Oh... isUndefined :(", action = (x)=> {
+					console.log(x);
+					return x;
+				}, arg = {}, isOperator = false) {
+					if(isOperator) {
+						this.manageListener = new Map();
+						this.manageReturn = new Map();
+					}else{
+						this.event = event;
+						this.action = action;
+						this.arg = arg;
+					}
+					this.on = true;
+					this.isActionListener = !isOperator;
+				}
+				go(listener = false) {
+					const callListener = listener ? listener : this;
+					if(!(callListener.isActionListener && callListener.on)) return false;
+					return callListener.action(callListener.event(callListener.arg));
+				}
+				onSwitch(data = null) {
+					this.on = (data === null) ? !this.on : data;
+					return;
+				}
+				addActionListener(name, event, action, arg) {
+					if(this.isActionListener || this.manageListener.has(name)) return false;
+					this.manageListener.set(name, event instanceof ActionListener? event : new ActionListener(event, action, arg));
+					this.manageReturn.set(name, null);
+					return true;
+				}
+				removeActionListener(name){
+					if(this.isActionListener) return false;
+					return {
+						listener: this.manageListener.delete(name),
+						return: this.manageReturn.delete(name)
+					};
+				}
+				update() {
+					if(this.isActionListener || !this.on) return false;
+					for(const [name, listen] of this.manageListener){
+						try {
+							this.manageReturn.set(name, listen.go());
+						}catch(error) {
+							console.error(`Oops! Anchor Editor/ Listener ${name} error-data:`, error);
+						}
+					}
+					return true;
+				}
+			}
+			class AnchorEditor {
+				constructor(editorSelector) {
+					this.editor = document.querySelector(editorSelector);
+					this.ActionListener = ActionListener;
+					this.manager = new ActionListener(null, null, null, true);
+					this.extensions = {};
+					this.wake = false;
+					this.interval = 1000;
+				}
+				loadExtension(name, source) {
+					if(this.extensions[name] !== undefined) return false;
+					const element = document.createElement("div");
+					try {
+						element.className = name;
+						element.innerHTML = "<div class=\"name\"></div><div class=\"screen\"></div>";
+						element.querySelector(".name").textContent = name;
+						const loader = new Function("AnchorEditor", "area", source);
+						loader(this, this.editor.appendChild(element));
+						this.extensions[name] = source;
+						return true;
+					}catch(error) {
+						element.remove();
+						console.error(`Oops! Anchor Editor/ Extension ${name} error-data:`, error);
+						return false;
+					}
+				}
+				update() {
+					if(!this.manager.on) {
+						this.wake = false;
+						return;
+					}
+					this.manager.update();
+					if(this.manager.on) setTimeout(()=> this.update(), this.interval);
+				}
+				restartUPD() {
+					if(this.wake) return;
+					this.wake = true;
+					if(this.manager.on) this.update();
+				}
+			}
+			const anchorEditor = new AnchorEditor("#editor")
+			const inputExt = document.querySelector("#inputExt");
+			inputExt.addEventListener("change", async (event)=> {
+				const inputFile = event.target.files[0];
+				if(!inputFile) return;
+				const fileName = inputFile.name.replaceAll(/[^a-zA-Z0-9_-]/g, "-");
+				const source = await inputFile.text();
+				const loadReturn = anchorEditor.loadExtension(fileName, source);
+				console.log(`Anchor Editor/ loadExtension isn't fail : ${loadReturn}`);
+				event.target.value = "";
+			});
+			anchorEditor.restartUPD();
+		</script>
+	</body>
+</html>
