@@ -115,10 +115,13 @@
 				const screen = area.querySelector(".screen");
 				const ui = "<textarea class=\\"AEeditor\\"></textarea><div class=\\"toolbar\\"></div>";
 				screen.innerHTML = ui;
-				const editor = screen.querySelector(".");
+				const editor = screen.querySelector(".AEeditor");
+				const toolbar = screen.querySelector(".toolbar");
+				editor.style.width = "100vw"
+				editor.style.height = "200px"
 				ae.AEeditor = {
-					editor: screen.querySelector(".AEeditor"),
-					toolbar: screen.querySelector(".toolbar")
+					editor: editor,
+					toolbar: toolbar
 				};
 			`);
 			anchorEditor.restartUPD();
