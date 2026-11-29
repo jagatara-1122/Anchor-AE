@@ -84,7 +84,7 @@
 					this.interval = 1000;
 				}
 				loadExtension(name, source) {
-					if(this.extensions[name] !== undefined) return false;
+					if(this.extensions[name] !== undefined) return this.reloadExtension(name, source);
 					const element = document.createElement("div");
 					try {
 						element.className = name;
@@ -99,6 +99,12 @@
 						console.error(`Oops! Anchor Editor/ Extension ${name} error-data:`, error);
 						return false;
 					}
+				}
+				reloadExtension(name, source) {
+					delete this.extensions[name];
+					this.editor.querySelector(`.${name}`).remove();
+					this.loadExtension(name, source);
+					return true;
 				}
 				update() {
 					if(!this.manager.on) {
