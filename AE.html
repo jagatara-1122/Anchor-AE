@@ -8,9 +8,7 @@
 	<body>
     <p>Anchor editor</p>
 		<input type="file" id="inputExt">
-		<div id="editor" contenteditable="true">
-			hello world
-		</div>
+		<div id="editor"></div>
 		<script>
 			class ActionListener {
 				constructor(event = (x)=> "Oh... isUndefined :(", action = (x)=> {
@@ -78,7 +76,7 @@
 						element.className = name;
 						element.innerHTML = "<div class=\"name\"></div><div class=\"screen\"></div>";
 						element.querySelector(".name").textContent = name;
-						const loader = new Function("AnchorEditor", "area", source);
+						const loader = new Function("ae", "area", source);
 						loader(this, this.editor.appendChild(element));
 						this.extensions[name] = source;
 						return true;
@@ -113,6 +111,16 @@
 				console.log(`Anchor Editor/ loadExtension isn't fail : ${loadReturn}`);
 				event.target.value = "";
 			});
+			anchorEditor.loadExtension("AE-editor",`
+				const screen = area.querySelector(".screen");
+				const ui = "<textarea class=\\"AEeditor\\"></textarea><div class=\\"toolbar\\"></div>";
+				screen.innerHTML = ui;
+				const editor = screen.querySelector(".");
+				ae.AEeditor = {
+					editor: screen.querySelector(".AEeditor"),
+					toolbar: screen.querySelector(".toolbar")
+				};
+			`);
 			anchorEditor.restartUPD();
 		</script>
 	</body>
